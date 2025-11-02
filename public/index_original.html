@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Silent Partners - Lombardi-style Network Visualizer</title>
+    <meta name="description" content="Create network visualizations in the tradition of Mark Lombardi. A tool for exploring the covert relationships between individuals and corporations.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="shortcut icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="apple-touch-icon" href="assets/img/favicon.png">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://silentpartners.app/">
+    <meta property="og:title" content="Silent Partners - Lombardi-style Network Visualizer">
+    <meta property="og:description" content="Create network visualizations in the tradition of Mark Lombardi. A tool for exploring the covert relationships between individuals and corporations.">
+    <meta property="og:image" content="https://silentpartners.app/assets/img/Silent Partners.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://silentpartners.app/">
+    <meta property="twitter:title" content="Silent Partners - Lombardi-style Network Visualizer">
+    <meta property="twitter:description" content="Create network visualizations in the tradition of Mark Lombardi. A tool for exploring the covert relationships between individuals and corporations.">
+    <meta property="twitter:image" content="https://silentpartners.app/assets/img/Silent Partners.png">
+    
+    <!-- Additional SEO -->
+    <meta name="author" content="Project Brazen">
+    <meta name="keywords" content="network visualization, Mark Lombardi, data visualization, corruption, investigations, relationships, silent partners">
+    <meta name="theme-color" content="#F5F2ED">
+</head>
+<body>
+    <div id="loading">
+        <div class="loading-content">
+            <h1>Silent Partners</h1>
+            <p>Lombardi-style Network Visualizer</p>
+            <div class="spinner"></div>
+        </div>
+    </div>
+
+    <div id="app">
+        <!-- Toggle button outside of controls so it's always visible -->
+        <button id="toggle-controls" class="toggle-button" aria-label="Toggle sidebar">
+            <span class="sr-only">Toggle sidebar</span>
+        </button>
+        
+        <div id="controls" role="complementary" aria-label="Network controls">
+            <div class="control-section">
+                <h2>Silent Partners</h2>
+                <p class="subtitle">Lombardi-style Network Visualizer</p>
+                <p class="quote">"The basic unit is the individual and the corporation, and the 'silent partners' are the covert relationships." — <a href="https://cms.megaphone.fm/channel/illuminator" target="_blank" rel="noopener">Mark Lombardi</a></p>
+                
+                <div class="form-group">
+                    <label for="network-title">Network Title</label>
+                    <input type="text" id="network-title" placeholder="Untitled Network" aria-describedby="title-help">
+                    <small id="title-help" class="form-help">Give your network a descriptive title</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="network-description">Description</label>
+                    <textarea id="network-description" placeholder="Network description" aria-describedby="description-help"></textarea>
+                    <small id="description-help" class="form-help">Describe the purpose or context of this network</small>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Example Networks</h3>
+                <div class="button-group" role="group" aria-label="Load example networks">
+                    <button id="load-1mdb" type="button">1MDB</button>
+                    <button id="load-bcci" type="button">BCCI</button>
+                    <button id="load-epstein" type="button">Epstein</button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Add Entity</h3>
+                <form id="entity-form" aria-label="Add new entity">
+                    <div class="form-group">
+                        <label for="entity-name">Name <span class="required">*</span></label>
+                        <input type="text" id="entity-name" required aria-required="true" maxlength="200">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entity-type">Type</label>
+                        <select id="entity-type">
+                            <option value="person">Person</option>
+                            <option value="corporation">Corporation</option>
+                            <option value="government">Government</option>
+                            <option value="financial">Financial</option>
+                            <option value="organization">Organization</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entity-importance">Importance</label>
+                        <input type="range" id="entity-importance" min="0.1" max="1" step="0.1" value="0.5" aria-valuemin="0.1" aria-valuemax="1" aria-valuenow="0.5">
+                        <output for="entity-importance" id="importance-value">0.5</output>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="entity-date">Date (optional)</label>
+                        <input type="text" id="entity-date" placeholder="YYYY or YYYY-YYYY" pattern="^\d{4}(-\d{4})?$" maxlength="20">
+                        <small class="form-help">Format: YYYY or YYYY-YYYY</small>
+                    </div>
+                    
+                    <button type="submit">Add Entity</button>
+                </form>
+                
+                <div id="entity-list" class="item-list" role="list" aria-label="Current entities"></div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Add Relationship</h3>
+                <form id="relationship-form" aria-label="Add new relationship">
+                    <div class="form-group">
+                        <label for="source-entity">Source <span class="required">*</span></label>
+                        <select id="source-entity" required aria-required="true">
+                            <option value="">Select entity</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="target-entity">Target <span class="required">*</span></label>
+                        <select id="target-entity" required aria-required="true">
+                            <option value="">Select entity</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="relationship-type">Type</label>
+                        <input type="text" id="relationship-type" placeholder="e.g. Invested in" maxlength="200">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="relationship-value">Value (optional)</label>
+                        <input type="number" id="relationship-value" placeholder="e.g. 1000000" min="0" step="any">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="relationship-date">Date (optional)</label>
+                        <input type="text" id="relationship-date" placeholder="YYYY or YYYY-YYYY" pattern="^\d{4}(-\d{4})?$" maxlength="20">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="relationship-status">Status</label>
+                        <select id="relationship-status">
+                            <option value="confirmed">Confirmed</option>
+                            <option value="suspected">Suspected</option>
+                            <option value="former">Former</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit">Add Relationship</button>
+                </form>
+                
+                <div id="relationship-list" class="item-list" role="list" aria-label="Current relationships"></div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Layout</h3>
+                <div class="form-group">
+                    <label for="layout-select">Layout Type</label>
+                    <select id="layout-select">
+                        <option value="force">Force-Directed</option>
+                        <option value="circular">Circular</option>
+                        <option value="radial">Radial</option>
+                        <option value="timeline">Timeline</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="curvature-slider">Curvature: <span id="curvature-value">1.0</span></label>
+                    <input type="range" id="curvature-slider" min="0.1" max="1" step="0.1" value="1.0" aria-valuemin="0.1" aria-valuemax="1" aria-valuenow="1.0">
+                </div>
+                
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="show-dates">
+                    <label for="show-dates">Show Dates</label>
+                </div>
+                
+                <button id="regenerate-layout" type="button">Regenerate Layout</button>
+            </div>
+            
+            <div class="control-section">
+                <h3>Export</h3>
+                <button id="create-artwork" type="button">Generate Artwork</button>
+                
+                <div class="form-group checkbox" style="margin-top: 15px;">
+                    <input type="checkbox" id="show-title-card">
+                    <label for="show-title-card">Show Title Card</label>
+                </div>
+                
+                <div id="artworkTitle" class="title-card" style="display: none;" aria-live="polite">
+                    <h2 id="titleCardTitle">Untitled Network</h2>
+                    <p id="titleCardNotes">Network visualization</p>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h3>Save/Load</h3>
+                <div class="button-group">
+                    <button id="save-browser" type="button">Save to Browser</button>
+                    <button id="load-browser" type="button">Load from Browser</button>
+                </div>
+                <div class="button-group">
+                    <button id="export-data" type="button">Export Data</button>
+                    <button id="import-data" type="button">Import Data</button>
+                    <input type="file" id="import-file-input" accept=".json" style="display: none;" aria-label="Import JSON file">
+                </div>
+                <div class="button-group">
+                    <button id="clear-network" class="danger" type="button">Clear Network</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="visualization" role="main" aria-label="Network visualization">
+            <div class="top-right-controls">
+                <button id="info-toggle" class="info-toggle-button" aria-label="Toggle info panel" aria-expanded="false">?</button>
+                <a href="https://www.projectbrazen.com" target="_blank" rel="noopener" class="brazen-link">Brazen</a>
+            </div>
+            
+            <div class="bottom-right-controls">
+                <div class="support-dropdown">
+                    <button id="support-toggle" class="support-button" aria-label="Support us" aria-expanded="false">Support us!</button>
+                    <div id="support-options" class="support-options" role="menu">
+                        <a href="https://whalehunting.projectbrazen.com/#/portal/subscribe" target="_blank" rel="noopener" class="support-option" role="menuitem">Subscribe to Whale Hunting</a>
+                        <a href="https://whalehunting.projectbrazen.com/#/portal/support" target="_blank" rel="noopener" class="support-option" role="menuitem">Send us a tip</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="info-panel" class="info-panel" role="dialog" aria-labelledby="info-panel-title" aria-hidden="true">
+                <div class="info-panel-content">
+                    <button id="info-close" class="info-close-button" aria-label="Close info panel">&times;</button>
+                    <h3 id="info-panel-title">Got a tip or want to collaborate?</h3>
+                    <p>We welcome leads, ideas, and partnership opportunities. Contact us securely at:</p>
+                    <p class="contact-email"><em>silentpartners@projectbrazen.com</em></p>
+                    <p class="confidential-note">All correspondence is confidential.</p>
+                </div>
+            </div>
+            
+            <svg id="network-svg" role="img" aria-label="Network diagram"></svg>
+            <div class="hover-info" role="tooltip" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <div id="export-modal" class="modal" role="dialog" aria-labelledby="export-modal-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="export-modal-title">Export Artwork</h2>
+                <button id="export-close" class="close-button" aria-label="Close export modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="export-options">
+                    <div class="form-group">
+                        <label for="export-title">Title</label>
+                        <input type="text" id="export-title" placeholder="Network Title" maxlength="200">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="export-subtitle">Subtitle (optional)</label>
+                        <input type="text" id="export-subtitle" placeholder="Subtitle" maxlength="200">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="export-notes">Notes (optional)</label>
+                        <textarea id="export-notes" placeholder="Additional notes or context" maxlength="500"></textarea>
+                    </div>
+                    
+                    <div class="format-selector">
+                        <h3>Format</h3>
+                        <div class="format-options" role="radiogroup" aria-label="Export format">
+                            <div class="format-option" data-format="square" role="radio" aria-checked="false" tabindex="0">
+                                <div class="format-preview square"></div>
+                                <span>Square</span>
+                                <span class="format-size">2400×2400</span>
+                            </div>
+                            <div class="format-option" data-format="landscape" role="radio" aria-checked="false" tabindex="0">
+                                <div class="format-preview landscape"></div>
+                                <span>Landscape</span>
+                                <span class="format-size">2400×1350</span>
+                            </div>
+                            <div class="format-option selected" data-format="print" role="radio" aria-checked="true" tabindex="0">
+                                <div class="format-preview print"></div>
+                                <span>Print</span>
+                                <span class="format-size">2400×3000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="export-preview-container">
+                    <h3>Preview</h3>
+                    <canvas id="export-preview" aria-label="Export preview"></canvas>
+                </div>
+                
+                <div class="export-actions">
+                    <button id="download-artwork" type="button">Download</button>
+                    <button id="share-artwork" type="button">Share</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SVG Definitions -->
+    <svg width="0" height="0" aria-hidden="true">
+        <defs>
+            <marker id="arrowhead" viewBox="0 -5 10 10" refX="8" refY="0" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,-5L10,0L0,5" fill="#2A2A2A"></path>
+            </marker>
+        </defs>
+    </svg>
+
+    <!-- Scripts -->
+    <script type="module" src="../src/js/main.js"></script>
+</body>
+</html>

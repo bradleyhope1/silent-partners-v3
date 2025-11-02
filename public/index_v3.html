@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silent Partners - Network Visualization</title>
+  
+  <!-- Open Graph / Social Media Meta Tags -->
+  <meta property="og:title" content="Silent Partners - Network Visualization">
+  <meta property="og:description" content="Interactive network visualization tool for investigative research">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="../src/styles/main.css">
+  <link rel="stylesheet" href="../src/styles/themes.css">
+  <link rel="stylesheet" href="../src/styles/analytics.css">
+  
+  <!-- D3.js -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+  <!-- Main Container -->
+  <div class="app-container">
+    
+    <!-- Toolbar -->
+    <div class="toolbar" role="toolbar" aria-label="Main toolbar">
+      <div class="toolbar-section">
+        <h1>Silent Partners</h1>
+      </div>
+      
+      <div class="toolbar-section">
+        <!-- Theme Selector -->
+        <select id="theme-select" aria-label="Select theme">
+          <option value="lombardi">Lombardi Classic</option>
+          <option value="clean">Clean Minimal</option>
+          <option value="dark">Dark Mode</option>
+          <option value="corporate">Corporate</option>
+          <option value="highContrast">High Contrast</option>
+          <option value="vibrant">Vibrant</option>
+          <option value="blueprint">Blueprint</option>
+          <option value="pastel">Pastel</option>
+          <option value="custom">Custom</option>
+        </select>
+        
+        <button id="customize-theme" class="btn-icon" aria-label="Customize theme" title="Customize theme">
+          🎨
+        </button>
+      </div>
+      
+      <div class="toolbar-section">
+        <!-- Layout Selector -->
+        <select id="layout-select" aria-label="Select layout">
+          <option value="force">Force-Directed</option>
+          <option value="circular">Circular</option>
+          <option value="radial">Radial</option>
+          <option value="timeline">Timeline</option>
+          <option value="hierarchical">Hierarchical</option>
+        </select>
+      </div>
+      
+      <div class="toolbar-section">
+        <!-- Actions -->
+        <button id="undo" class="btn-icon" aria-label="Undo" title="Undo (Ctrl+Z)" disabled>
+          ↶
+        </button>
+        <button id="redo" class="btn-icon" aria-label="Redo" title="Redo (Ctrl+Y)" disabled>
+          ↷
+        </button>
+        
+        <button id="show-analytics" class="btn-icon" aria-label="Show analytics" title="Analytics">
+          📊
+        </button>
+        
+        <button id="share-network" class="btn-icon" aria-label="Share network" title="Share">
+          🔗
+        </button>
+        
+        <button id="presentation-mode" class="btn-icon" aria-label="Presentation mode" title="Presentation Mode">
+          📽️
+        </button>
+        
+        <button id="help" class="btn-icon" aria-label="Help" title="Help (?)">
+          ?
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      
+      <!-- Sidebar -->
+      <aside class="sidebar" role="complementary">
+        <div class="sidebar-header">
+          <h2>Network</h2>
+          <button id="toggle-sidebar" class="btn-icon" aria-label="Toggle sidebar">
+            ◀
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs" role="tablist">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="entities">
+            Entities
+          </button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="relationships">
+            Relationships
+          </button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="data">
+            Data
+          </button>
+        </div>
+
+        <!-- Tab Panels -->
+        <div class="tab-content">
+          
+          <!-- Entities Tab -->
+          <div id="entities-panel" class="tab-panel active" role="tabpanel">
+            <div class="panel-section">
+              <h3>Add Entity</h3>
+              <form id="add-entity-form">
+                <div class="form-group">
+                  <label for="entity-name">Name *</label>
+                  <input type="text" id="entity-name" required maxlength="100" 
+                    placeholder="Entity name" aria-required="true">
+                </div>
+                
+                <div class="form-group">
+                  <label for="entity-type">Type *</label>
+                  <select id="entity-type" required aria-required="true">
+                    <option value="person">Person</option>
+                    <option value="corporation">Corporation</option>
+                    <option value="government">Government</option>
+                    <option value="financial">Financial Institution</option>
+                    <option value="organization">Organization</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label for="entity-importance">Importance</label>
+                  <input type="range" id="entity-importance" min="0" max="1" step="0.1" value="0.5">
+                  <span id="importance-value">0.5</span>
+                </div>
+                
+                <button type="submit" class="btn-primary">Add Entity</button>
+              </form>
+            </div>
+
+            <div class="panel-section">
+              <div class="section-header">
+                <h3>Entity List (<span id="entity-count">0</span>)</h3>
+                <input type="text" id="search-entities" placeholder="Search..." 
+                  aria-label="Search entities">
+              </div>
+              <div id="entity-list" class="entity-list" role="list"></div>
+            </div>
+          </div>
+
+          <!-- Relationships Tab -->
+          <div id="relationships-panel" class="tab-panel" role="tabpanel" hidden>
+            <div class="panel-section">
+              <h3>Add Relationship</h3>
+              <form id="add-relationship-form">
+                <div class="form-group">
+                  <label for="rel-source">From *</label>
+                  <select id="rel-source" required aria-required="true">
+                    <option value="">Select entity...</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label for="rel-target">To *</label>
+                  <select id="rel-target" required aria-required="true">
+                    <option value="">Select entity...</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label for="rel-label">Label</label>
+                  <input type="text" id="rel-label" maxlength="100" 
+                    placeholder="e.g., Business partner">
+                </div>
+                
+                <div class="form-group">
+                  <label for="rel-status">Status</label>
+                  <select id="rel-status">
+                    <option value="confirmed">Confirmed</option>
+                    <option value="suspected">Suspected</option>
+                    <option value="former">Former</option>
+                  </select>
+                </div>
+                
+                <button type="submit" class="btn-primary">Add Relationship</button>
+              </form>
+            </div>
+
+            <div class="panel-section">
+              <h3>Relationship List (<span id="relationship-count">0</span>)</h3>
+              <div id="relationship-list" class="relationship-list" role="list"></div>
+            </div>
+          </div>
+
+          <!-- Data Tab -->
+          <div id="data-panel" class="tab-panel" role="tabpanel" hidden>
+            <div class="panel-section">
+              <h3>Import</h3>
+              <button id="import-json" class="btn-secondary full-width">Import JSON</button>
+              <button id="import-csv-entities" class="btn-secondary full-width">Import CSV (Entities)</button>
+              <button id="import-csv-relationships" class="btn-secondary full-width">Import CSV (Relationships)</button>
+            </div>
+
+            <div class="panel-section">
+              <h3>Export</h3>
+              <button id="export-json" class="btn-secondary full-width">Export JSON</button>
+              <button id="export-csv-entities" class="btn-secondary full-width">Export CSV (Entities)</button>
+              <button id="export-csv-relationships" class="btn-secondary full-width">Export CSV (Relationships)</button>
+              <button id="export-image" class="btn-secondary full-width">Export Image</button>
+            </div>
+
+            <div class="panel-section">
+              <h3>Advanced Export</h3>
+              <button id="export-graphml" class="btn-secondary full-width">Export GraphML</button>
+              <button id="export-gexf" class="btn-secondary full-width">Export GEXF (Gephi)</button>
+              <button id="export-cytoscape" class="btn-secondary full-width">Export Cytoscape.js</button>
+              <button id="export-neo4j" class="btn-secondary full-width">Export Neo4j Cypher</button>
+              <button id="export-networkx" class="btn-secondary full-width">Export NetworkX (Python)</button>
+              <button id="export-adjacency-matrix" class="btn-secondary full-width">Export Adjacency Matrix</button>
+              <button id="export-edge-list" class="btn-secondary full-width">Export Edge List</button>
+            </div>
+
+            <div class="panel-section">
+              <h3>Theme</h3>
+              <button id="export-theme" class="btn-secondary full-width">Export Theme</button>
+              <button id="import-theme" class="btn-secondary full-width">Import Theme</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Visualization Canvas -->
+      <main class="canvas-container" role="main">
+        <svg id="network-canvas" aria-label="Network visualization"></svg>
+        
+        <!-- Mini-map -->
+        <div id="minimap" class="minimap" aria-label="Navigation minimap"></div>
+        
+        <!-- Status Bar -->
+        <div class="status-bar" role="status" aria-live="polite">
+          <span id="status-text">Ready</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div id="loading" class="loading" hidden>
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="../src/js/main_enhanced.js"></script>
+</body>
+</html>
